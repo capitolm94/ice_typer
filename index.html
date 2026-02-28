@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ICE TYPER - Hockey Typing Game</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-container">
+
+    <!-- HUD / Scoreboard -->
+    <div id="hud">
+      <div id="hud-left">
+        <div class="team-label">HOME</div>
+        <div class="team-name" id="player-team-name">ICERS</div>
+        <div class="hud-score" id="player-score">0</div>
+      </div>
+      <div id="hud-center">
+        <div id="hud-lesson">LESSON 1</div>
+        <div id="hud-period">HOME KEYS</div>
+        <div id="hud-lives">
+          <span class="life">&#9733;</span>
+          <span class="life">&#9733;</span>
+          <span class="life">&#9733;</span>
+        </div>
+      </div>
+      <div id="hud-right">
+        <div class="team-label">AWAY</div>
+        <div class="team-name" id="cpu-team-name">RIVALS</div>
+        <div class="hud-score" id="cpu-score">0</div>
+      </div>
+    </div>
+
+    <!-- Main Canvas -->
+    <canvas id="gameCanvas" width="640" height="320"></canvas>
+
+    <!-- Typing Area -->
+    <div id="typing-area">
+      <div id="prompt-row">
+        <span id="typed-text"></span><span
+        id="cursor-char"></span><span
+        id="remaining-text"></span>
+      </div>
+      <div id="hint-row"></div>
+      <!-- Hidden input to capture keypresses -->
+      <input type="text" id="ghost-input"
+        autocomplete="off" autocorrect="off"
+        autocapitalize="off" spellcheck="false">
+    </div>
+
+    <!-- Virtual Keyboard -->
+    <div id="keyboard-container">
+      <div class="kb-row" id="kb-row-num">
+        <div class="kb-key" data-key="`">`</div>
+        <div class="kb-key" data-key="1">1</div>
+        <div class="kb-key" data-key="2">2</div>
+        <div class="kb-key" data-key="3">3</div>
+        <div class="kb-key" data-key="4">4</div>
+        <div class="kb-key" data-key="5">5</div>
+        <div class="kb-key" data-key="6">6</div>
+        <div class="kb-key" data-key="7">7</div>
+        <div class="kb-key" data-key="8">8</div>
+        <div class="kb-key" data-key="9">9</div>
+        <div class="kb-key" data-key="0">0</div>
+        <div class="kb-key" data-key="-">-</div>
+        <div class="kb-key" data-key="=">=</div>
+      </div>
+      <div class="kb-row" id="kb-row-top">
+        <div class="kb-key" data-key="q">Q</div>
+        <div class="kb-key" data-key="w">W</div>
+        <div class="kb-key" data-key="e">E</div>
+        <div class="kb-key" data-key="r">R</div>
+        <div class="kb-key" data-key="t">T</div>
+        <div class="kb-key" data-key="y">Y</div>
+        <div class="kb-key" data-key="u">U</div>
+        <div class="kb-key" data-key="i">I</div>
+        <div class="kb-key" data-key="o">O</div>
+        <div class="kb-key" data-key="p">P</div>
+        <div class="kb-key" data-key="[">[</div>
+        <div class="kb-key" data-key="]">]</div>
+      </div>
+      <div class="kb-row" id="kb-row-home">
+        <div class="kb-key home-key" data-key="a">A</div>
+        <div class="kb-key home-key" data-key="s">S</div>
+        <div class="kb-key home-key" data-key="d">D</div>
+        <div class="kb-key home-key finger-index" data-key="f">F</div>
+        <div class="kb-key home-key" data-key="g">G</div>
+        <div class="kb-key home-key" data-key="h">H</div>
+        <div class="kb-key home-key finger-index" data-key="j">J</div>
+        <div class="kb-key home-key" data-key="k">K</div>
+        <div class="kb-key home-key" data-key="l">L</div>
+        <div class="kb-key home-key" data-key=";">&semi;</div>
+        <div class="kb-key home-key" data-key="'">'</div>
+      </div>
+      <div class="kb-row" id="kb-row-bot">
+        <div class="kb-key" data-key="z">Z</div>
+        <div class="kb-key" data-key="x">X</div>
+        <div class="kb-key" data-key="c">C</div>
+        <div class="kb-key" data-key="v">V</div>
+        <div class="kb-key" data-key="b">B</div>
+        <div class="kb-key" data-key="n">N</div>
+        <div class="kb-key" data-key="m">M</div>
+        <div class="kb-key" data-key=",">,</div>
+        <div class="kb-key" data-key=".">.</div>
+        <div class="kb-key" data-key="/">/</div>
+      </div>
+      <div class="kb-row" id="kb-row-space">
+        <div class="kb-key kb-space" data-key=" ">SPACE</div>
+      </div>
+    </div>
+
+    <!-- Lesson Intro Overlay -->
+    <div id="overlay-intro" class="overlay">
+      <div class="overlay-inner">
+        <div class="overlay-badge">ICE TYPER</div>
+        <h1 id="intro-title">LESSON 1</h1>
+        <h2 id="intro-subtitle">HOME KEYS</h2>
+        <p id="intro-desc">Place your index fingers on F and J.<br>Feel the bumps — those are your home keys!</p>
+        <div id="intro-keys"></div>
+        <button id="btn-start" class="btn-primary">FACE OFF!</button>
+        <div class="space-hint">— OR PRESS SPACE —</div>
+      </div>
+    </div>
+
+    <!-- Goal Celebration Overlay -->
+    <div id="overlay-goal" class="overlay hidden">
+      <div class="overlay-inner goal-inner">
+        <h1 class="goal-text">GOAL!</h1>
+        <p id="goal-sub"></p>
+      </div>
+    </div>
+
+    <!-- Lesson Complete Overlay -->
+    <div id="overlay-complete" class="overlay hidden">
+      <div class="overlay-inner">
+        <h1 id="complete-title" class="gold-text">PERIOD<br>COMPLETE!</h1>
+        <p id="complete-acc-msg"></p>
+        <p id="complete-stats"></p>
+        <button id="btn-next" class="btn-primary">NEXT LESSON</button>
+        <button id="btn-retry" class="btn-primary btn-retry hidden">TRY AGAIN</button>
+        <button id="btn-menu" class="btn-secondary">MAIN MENU</button>
+        <div class="space-hint">— SPACE TO CONTINUE —</div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="overlay-gameover" class="overlay hidden">
+      <div class="overlay-inner">
+        <h1 class="gold-text">YOU WIN!</h1>
+        <h2>STANLEY CUP CHAMPION!</h2>
+        <p id="gameover-stats"></p>
+        <button id="btn-replay" class="btn-primary">PLAY AGAIN</button>
+        <div class="space-hint">— SPACE TO PLAY AGAIN —</div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
