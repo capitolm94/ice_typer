@@ -44,6 +44,7 @@ const LESSONS = [
     desc:   'Place your INDEX fingers on F and J.\nThose bumps tell you where home is!',
     hint:   'Press F or J',
     keys:   ['f','j'],
+    // Only f and j
     words:  ['f','j','f','j','fj','jf','fjf','jfj','ff','jj','fj','jf','fjfj'],
     needed: 8,
   },
@@ -53,7 +54,8 @@ const LESSONS = [
     desc:   'Left hand on A S D F.\nPinky→A  Ring→S  Middle→D  Index→F',
     hint:   'Left home row: A S D F',
     keys:   ['a','s','d','f'],
-    words:  ['as','sad','fad','ads','dad','add','lass','fads','dads','sass','fads'],
+    // Only a s d f
+    words:  ['as','sad','fad','ads','dad','add','fads','dads','sass','adds','dada'],
     needed: 7,
   },
   {
@@ -62,38 +64,52 @@ const LESSONS = [
     desc:   'Right hand on J K L ;\nIndex→J  Middle→K  Ring→L  Pinky→;',
     hint:   'Right home row: J K L ;',
     keys:   ['j','k','l',';'],
+    // Only j k l ;
     words:  ['jk','ll','lk','jl','kl','jkl','lkj','jll','llj','lkjl'],
     needed: 7,
   },
   {
     id: 4, name: 'LESSON 4', subtitle: 'FIRST PERIOD',
     period: 'FULL HOME ROW',
-    desc:   'All eight fingers on home row!\nA S D F — J K L ;',
-    hint:   'A S D F  J K L ;',
-    keys:   ['a','s','d','f','j','k','l',';'],
-    words:  ['fall','flag','glad','slab','flask','slash','shall','lass','flak','glass','flash','slab'],
+    desc:   'All fingers on home row!\nA S D F G — H J K L ;\nIndex fingers reach in for G and H.',
+    hint:   'A S D F G H J K L ;',
+    keys:   ['a','s','d','f','g','h','j','k','l',';'],
+    // Only a s d f g h j k l ;  (no b, no top/bottom row letters)
+    words:  ['fall','flag','glad','flask','slash','shall','glass','flash','lash','dash','halls','flags','shag','gash'],
     needed: 8,
   },
   {
     id: 5, name: 'LESSON 5', subtitle: 'SECOND PERIOD',
     period: 'TOP ROW',
-    desc:   'Reach UP to E R T and Y U I O P.\nKeep home-row fingers as anchors!',
-    hint:   'Home row + E R T Y U I',
+    desc:   'Reach UP to E R T Y U I O P.\nKeep home-row fingers as anchors!',
+    hint:   'Home row + E R T Y U I O P',
     keys:   ['e','r','t','y','u','i','o','p'],
-    words:  ['fire','ride','true','rule','girl','fuel','tire','rile','sure','lure','fruit','rider','tribe'],
+    // Home row (incl g h) + e r t y u i o p  — no bottom row letters (b n m c v x z)
+    words:  ['fire','ride','true','rule','girl','fuel','tire','rile','sure','lure','fruit','rider','pride','trout'],
     needed: 9,
   },
   {
     id: 6, name: 'LESSON 6', subtitle: 'THIRD PERIOD',
-    period: 'FULL ALPHA',
-    desc:   'Add Q W and outer keys!\nAlso reach DOWN to Z X C V B N M',
-    hint:   'All alphabetic keys',
-    keys:   [],
-    words:  ['quick','brown','jumps','never','boxer','crazy','fjord','waltz','glyph','nymph','vexing'],
+    period: 'BOTTOM ROW',
+    desc:   'Reach DOWN to Z X C V B N M.\nKeep home-row fingers as anchors!',
+    hint:   'Home row + Z X C V B N M',
+    keys:   ['z','x','c','v','b','n','m'],
+    // All prior keys + z x c v b n m  — no q or w yet
+    words:  ['cab','ban','vex','box','zone','tube','cube','verb','back','cove','move','bone','neck'],
     needed: 8,
   },
   {
     id: 7, name: 'LESSON 7', subtitle: 'OVERTIME',
+    period: 'FULL ALPHA',
+    desc:   'Add Q and W to complete the alphabet!\nAll 26 keys are now unlocked.',
+    hint:   'All alphabetic keys',
+    keys:   ['q','w'],
+    // Full alphabet — pangram-style words featuring q and w
+    words:  ['quick','brown','waltz','queen','squid','quilt','twist','dwarf','swarm','qualm','woven','quiz'],
+    needed: 8,
+  },
+  {
+    id: 8, name: 'LESSON 8', subtitle: 'SUDDEN DEATH',
     period: 'SENTENCES',
     desc:   'Type full sentences with SPACES.\nKeep your eyes on the screen!',
     hint:   'Use Space between words',
@@ -109,7 +125,7 @@ const LESSONS = [
     needed: 5,
   },
   {
-    id: 8, name: 'LESSON 8', subtitle: 'STANLEY CUP',
+    id: 9, name: 'LESSON 9', subtitle: 'STANLEY CUP',
     period: 'CHAMPIONSHIP',
     desc:   'Give it everything you have!\nType fast and accurate to lift the Cup!',
     hint:   'Full keyboard — go!',
@@ -124,6 +140,9 @@ const LESSONS = [
     needed: 4,
   },
 ];
+
+// ── Puck zone positions (x coords, advancing left toward the net) ──
+const PASS_X = [490, 430, 370, 310, 250, 170];
 
 // ── Game State ────────────────────────────────────────────────
 const G = {
@@ -140,10 +159,14 @@ const G = {
   totalCorrect:   0,
   lessonCorrect:  0,          // per-lesson accuracy tracking
   lessonErrors:   0,
+  puckZone:       0,          // index into PASS_X; advances each word
+  passFromX:      PASS_X[0], // pass animation start x
+  passToX:        PASS_X[1], // pass animation end x
+  shotFromX:      PASS_X[0], // shot origin x
   animName:       null,
   animStartTime:  0,
   animDuration:   0,
-  puck:    { x: 480, y: 160, vx: 0, vy: 0, targetX: 480, targetY: 160 },
+  puck:    { x: PASS_X[0], y: 160, vx: 0, vy: 0, targetX: PASS_X[0], targetY: 160 },
   player:  { x: 380, y: 160, armUp: false, celebrate: false, legPhase: 0 },
   goalie:  { x: 80,  y: 160, reach: 0, reachDir: 0 },
   cpu:     { x: 520, y: 210, legPhase: 0 },
@@ -531,26 +554,38 @@ function render(now) {
     const p = animProgress();
 
     if (G.animName === 'pass') {
-      // Puck moves from player to a forward position
+      // Two players pass to each other as play advances up ice
       drawNet(false);
-      drawGoalie(82, CH/2, { team: 'red', reach: 0 });
-      G.puck.targetX = lerp(360, 280, easeOut(p));
-      G.puck.targetY = CH/2;
+      drawGoalie(82, CH/2, { team:'red', reach: 0 });
+
+      // Puck arcs from passer to receiver
+      G.puck.targetX = lerp(G.passFromX, G.passToX, easeOut(p));
+      G.puck.targetY = CH/2 - Math.sin(p * Math.PI) * 18;  // arc
       drawPuck(G.puck.x, G.puck.y);
-      drawPlayer(380, CH/2, { team:'red', legPhase: G.player.legPhase, hasPuck: false, facing: -1 });
-      drawCPU(520, CH/2 + 40, { legPhase: G.cpu.legPhase });
+
+      // Passer: arm-up at start of pass
+      drawPlayer(G.passFromX, CH/2, {
+        team:'red', legPhase: G.player.legPhase, facing: -1,
+        hasPuck: false, armUp: p < 0.3,
+      });
+      // Receiver: glides to meet the puck
+      const recvX = lerp(G.passToX + 25, G.passToX, easeOut(p));
+      drawPlayer(recvX, CH/2 + 22, {
+        team:'red', legPhase: G.player.legPhase + 1.6, facing: -1,
+      });
+      drawCPU(Math.min(G.cpu.x + 30, 560), CH/2 + 40, { legPhase: G.cpu.legPhase });
 
     } else if (G.animName === 'shot') {
-      // Player winds up and shoots — puck flies toward net
-      drawNet(p > 0.7);
-      const reachOut = p > 0.6 ? easeOut((p-0.6)/0.4) : 0;
-      drawGoalie(82, CH/2, { team: 'red', reach: reachOut, reachDir: G.goalie.reachDir });
-      G.puck.targetX = lerp(300, 40, easeOut(p));
-      G.puck.targetY = lerp(CH/2, CH/2 + G.goalie.reachDir*30, easeOut(p));
+      // Player fires from current zone position toward the net
+      drawNet(p > 0.75);
+      const reachOut = p > 0.6 ? easeOut((p - 0.6) / 0.4) : 0;
+      drawGoalie(82, CH/2, { team:'red', reach: reachOut, reachDir: G.goalie.reachDir });
+      G.puck.targetX = lerp(G.shotFromX, 40, easeOut(p));
+      G.puck.targetY = lerp(CH/2, CH/2 + G.goalie.reachDir * 30, easeOut(p));
       drawPuck(G.puck.x, G.puck.y);
-      drawPlayer(380, CH/2, {
+      drawPlayer(G.shotFromX + 20, CH/2, {
         team:'red', legPhase: G.player.legPhase, hasPuck: false, facing: -1,
-        armUp: p < 0.3,
+        armUp: p < 0.25,
       });
       drawCPU(520, CH/2 + 40, { legPhase: G.cpu.legPhase });
 
@@ -613,8 +648,8 @@ function render(now) {
       G.animName = null;
 
       if (name === 'shot') {
-        // Shot animation done — now play goal animation
-        startAnim('goal', 2000);
+        // Shot done — chain into goal celebration
+        startAnim('goal', 1600);
         G.playerScore++;
         updateScore();
       } else if (name === 'goal') {
@@ -644,21 +679,31 @@ function render(now) {
 
   } else {
     // ── Normal Playing State ──────────────────────────────────
+    const zoneX  = PASS_X[Math.min(G.puckZone, PASS_X.length - 1)];
+    const trailX = Math.min(zoneX + 85, 530);
+
     drawNet(false);
     drawGoalie(82, CH/2, { team:'red', reach: G.goalie.reach, reachDir: G.goalie.reachDir });
+
+    // Trailing teammate slightly behind the puck carrier
+    drawPlayer(trailX, CH/2 + 28, {
+      team:'red', legPhase: G.player.legPhase + 1.4, facing: -1,
+    });
     drawPuck(G.puck.x, G.puck.y);
-    drawPlayer(380, CH/2, {
-      team:'red', legPhase: G.player.legPhase,
-      hasPuck: true, facing: -1,
-      celebrate: false,
+    // Puck carrier at current zone
+    drawPlayer(zoneX, CH/2, {
+      team:'red', legPhase: G.player.legPhase, hasPuck: false, facing: -1,
     });
     drawCPU(520, CH/2 + 40, { legPhase: G.cpu.legPhase });
 
-    // Progress indicator
-    const prog = G.wordsCompleted / lesson.needed;
-    fillRect(220, CH-14, 200, 6, '#335577');
-    fillRect(220, CH-14, 200 * prog, 6, C.green);
-    pixelText(`WORDS: ${G.wordsCompleted}/${lesson.needed}`, CW/2, CH-4, 7, '#88AACC', 'center');
+    // Progress: passes made shown as puck icons advancing toward net
+    const needed = lesson.needed;
+    const done   = G.wordsCompleted;
+    pixelText('PASSES:', 222, CH - 4, 7, '#88AACC');
+    for (let i = 0; i < needed; i++) {
+      const px2 = 310 + i * 14;
+      fillCircle(px2, CH - 8, 5, i < done ? C.green : '#335577');
+    }
   }
 
   // Flash overlay (error feedback)
@@ -786,18 +831,15 @@ function handleKey(e) {
     flashTypingArea(true);
     G.flashType = 'green'; G.flashTimer = 0.12;
 
-    // Move puck forward slightly
-    G.puck.targetX = Math.max(40, G.puck.targetX - 15);
+    // Puck drifts slightly forward within current zone (visual feedback)
+    const zoneXOk = PASS_X[Math.min(G.puckZone, PASS_X.length - 1)];
+    G.puck.targetX = Math.max(zoneXOk - 25, G.puck.targetX - 8);
 
     if (G.charIdx >= word.length) {
       // Word complete → SHOT!
       onWordComplete();
     } else {
       updatePrompt();
-      // Play a pass if we just completed 3+ chars
-      if (G.charIdx > 0 && G.charIdx % 3 === 0) {
-        playPassAnim();
-      }
     }
   } else {
     // Wrong!
@@ -815,42 +857,47 @@ function handleKey(e) {
     setTimeout(() => canvas.style.transform = '', 160);
 
     if (G.errors >= 5) {
-      // Fight!
-      startAnim('fight', 2200);
+      startAnim('fight', 1800);
     } else if (G.errors >= 2) {
-      // Save (goalie blocks attempt)
-      startAnim('save', 1200);
+      startAnim('save', 700);
     }
-    // Puck moves back
-    G.puck.targetX = Math.min(480, G.puck.targetX + 20);
+    // Puck drifts back slightly within the current zone
+    const zoneXErr = PASS_X[Math.min(G.puckZone, PASS_X.length - 1)];
+    G.puck.targetX = Math.min(zoneXErr + 30, G.puck.targetX + 18);
     updatePrompt();
   }
 }
 
 // ── Word / Lesson Flow ─────────────────────────────────────────
-function playPassAnim() {
-  // Brief pass — return to playing quickly
-  // (just move puck smoothly, no state change needed)
-  G.puck.targetX = G.puck.targetX - 20;
-}
-
 function onWordComplete() {
   G.wordsCompleted++;
   G.wordIdx = (G.wordIdx + 1) % LESSONS[G.lessonIdx].words.length;
   G.charIdx = 0;
   G.errors  = 0;
 
-  G.goalie.reachDir = Math.random() > 0.5 ? 1 : -1;
+  // Advance the puck zone
+  const fromZone  = G.puckZone;
+  const toZone    = Math.min(G.puckZone + 1, PASS_X.length - 1);
+  G.passFromX     = PASS_X[fromZone];
+  G.passToX       = PASS_X[toZone];
+  G.puckZone      = toZone;
 
-  // Shot animation plays first; when done, render() chains into 'goal'
-  startAnim('shot', 1200);
+  if (G.wordsCompleted >= LESSONS[G.lessonIdx].needed) {
+    // All words done — wind up the final shot
+    G.shotFromX       = PASS_X[toZone];
+    G.goalie.reachDir = Math.random() > 0.5 ? 1 : -1;
+    startAnim('shot', 750);
+  } else {
+    // Intermediate word — pass to teammate
+    startAnim('pass', 480);
+  }
 
   updatePrompt();
 }
 
 function resumePlaying() {
   G.state = 'playing';
-  G.puck.targetX = 380;
+  G.puck.targetX = PASS_X[Math.min(G.puckZone, PASS_X.length - 1)];
   G.puck.targetY = CH / 2;
   updatePrompt();
   focusInput();
@@ -914,7 +961,8 @@ function startLesson(idx) {
   G.errors         = 0;
   G.lessonCorrect  = 0;
   G.lessonErrors   = 0;
-  G.puck.x = G.puck.targetX = 380;
+  G.puckZone       = 0;
+  G.puck.x = G.puck.targetX = PASS_X[0];
   G.puck.y = G.puck.targetY = CH/2;
 
   const lesson = LESSONS[idx];
